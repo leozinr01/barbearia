@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pencil, Plus, Scissors, Trash2 } from 'lucide-react';
+import { CalendarClock, Pencil, Plus, Scissors, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -18,6 +18,7 @@ import {
   useDeleteProfessional,
   type ProfessionalWithLinks,
 } from '@/features/professionals/api';
+import { ScheduleEditor } from './ScheduleEditor';
 import { initials } from '@/lib/utils';
 
 function CheckGroup({
@@ -63,6 +64,7 @@ export default function ProfessionalsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ProfessionalWithLinks | null>(null);
   const [toDelete, setToDelete] = useState<ProfessionalWithLinks | null>(null);
+  const [scheduleFor, setScheduleFor] = useState<ProfessionalWithLinks | null>(null);
 
   const {
     register,
@@ -173,6 +175,9 @@ export default function ProfessionalsPage() {
                 {p.branchIds.length} filial(is) · {p.serviceIds.length} serviço(s)
               </div>
               <div className="mt-4 flex justify-end gap-1">
+                <button className="btn-ghost !px-2.5 !py-2" onClick={() => setScheduleFor(p)} aria-label="Horários" title="Horários e folgas">
+                  <CalendarClock className="h-4 w-4" />
+                </button>
                 <button className="btn-ghost !px-2.5 !py-2" onClick={() => openEdit(p)} aria-label="Editar">
                   <Pencil className="h-4 w-4" />
                 </button>
@@ -258,6 +263,10 @@ export default function ProfessionalsPage() {
         danger
         loading={deleteM.isPending}
       />
+
+      {scheduleFor && (
+        <ScheduleEditor pro={scheduleFor} branches={branches ?? []} onClose={() => setScheduleFor(null)} />
+      )}
     </div>
   );
 }
