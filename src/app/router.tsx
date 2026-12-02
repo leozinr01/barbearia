@@ -15,6 +15,7 @@ const ProfessionalsPage = lazy(() => import('@/pages/admin/ProfessionalsPage'));
 const ClientsPage = lazy(() => import('@/pages/shared/ClientsPage'));
 const ClientHome = lazy(() => import('@/pages/client/ClientHome'));
 const BookingPage = lazy(() => import('@/pages/client/BookingPage'));
+const AgendaPage = lazy(() => import('@/pages/agenda/AgendaPage'));
 
 /** Rota raiz: landing para visitantes, home do papel para autenticados. */
 function IndexRoute() {
@@ -38,7 +39,7 @@ export function AppRouter() {
           <Route element={<RequireRole allow={['admin']} />}>
             <Route element={<DashboardLayout />}>
               <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/admin/agenda" element={<ModuleStub title="Agenda" subtitle="Visão administrativa da agenda." />} />
+              <Route path="/admin/agenda" element={<AgendaPage />} />
               <Route path="/admin/clientes" element={<ClientsPage />} />
               <Route path="/admin/profissionais" element={<ProfessionalsPage />} />
               <Route path="/admin/servicos" element={<ServicesPage />} />
@@ -51,7 +52,7 @@ export function AppRouter() {
           {/* SECRETARIA (admin também acessa) */}
           <Route element={<RequireRole allow={['secretaria', 'admin']} />}>
             <Route element={<DashboardLayout />}>
-              <Route path="/agenda" element={<ModuleStub title="Agenda" subtitle="Agenda profissional da filial." note="A agenda interativa (dia/semana/mês) será entregue na próxima etapa." />} />
+              <Route path="/agenda" element={<AgendaPage />} />
               <Route path="/agenda/clientes" element={<ClientsPage />} />
               <Route path="/agenda/pagamentos" element={<ModuleStub title="Pagamentos" />} />
             </Route>

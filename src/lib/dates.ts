@@ -64,6 +64,25 @@ export function formatDateTimeBR(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** Minutos desde a meia-noite (fuso SP) de um timestamptz. Ex.: 09:30 -> 570. */
+export function spMinutesOfDay(iso: string): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: SP_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+  const [h, m] = parts.split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** Monta um ISO com offset -03:00 a partir de 'YYYY-MM-DD' e minutos do dia. */
+export function spDateTimeISO(ymd: string, minutesOfDay: number): string {
+  const hh = String(Math.floor(minutesOfDay / 60)).padStart(2, '0');
+  const mm = String(minutesOfDay % 60).padStart(2, '0');
+  return `${ymd}T${hh}:${mm}:00-03:00`;
+}
+
 /** 'Sexta, 4 de dezembro' a partir de 'YYYY-MM-DD'. */
 export function formatDayLong(ymd: string): string {
   const [y, m, d] = ymd.split('-').map(Number);
