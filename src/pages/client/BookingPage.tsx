@@ -17,7 +17,7 @@ import {
   type Slot,
 } from '@/features/booking/api';
 import { formatBRL, initials } from '@/lib/utils';
-import { formatDayLong, formatSlotTime, nextDays } from '@/lib/dates';
+import { formatDayLong, formatSlotTime, isClientBookable, nextDays } from '@/lib/dates';
 import type { Service } from '@/types/models';
 
 function HeroHeader() {
@@ -205,17 +205,21 @@ export default function BookingPage() {
               <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
                 {days.map((d) => {
                   const closed = openDows.data ? !openDows.data.has(d.dow) : false;
+                  const disabled = closed || !isClientBookable(d.ymd);
                   return (
-                    <button key={d.ymd} disabled={closed} onClick={() => { setDate(d.ymd); setSlot(undefined); }}
+                    <button key={d.ymd} disabled={disabled} onClick={() => { setDate(d.ymd); setSlot(undefined); }}
                       className={`flex min-w-[52px] shrink-0 flex-col items-center rounded-xl border px-3 py-2 text-sm transition ${
                         date === d.ymd ? 'border-gold-500/60 bg-gold-500/10 text-gold-200'
-                        : closed ? 'border-line/40 text-white/20' : 'border-line hover:bg-ink-800'}`}>
+                        : disabled ? 'border-line/40 text-white/20' : 'border-line hover:bg-ink-800'}`}>
                       <span className="text-[10px] uppercase">{d.weekdayLabel}</span>
                       <span className="font-bold">{d.dayNum}</span>
                     </button>
                   );
                 })}
               </div>
+              <p className="-mt-1 mb-3 text-[11px] text-white/35">
+                A agenda de cada fim de semana abre na quarta-feira da própria semana.
+              </p>
               {date && (
                 slots.isLoading ? <div className="py-3"><Spinner /></div>
                 : distinctSlots.length === 0 ? <p className="py-2 text-sm text-white/45">Nenhum horário livre neste dia.</p>

@@ -43,6 +43,22 @@ export function nextDays(n: number): DayOption[] {
   return out;
 }
 
+/** Data de abertura (quarta-feira) do fim de semana a que 'ymd' pertence. */
+export function weekendOpensYmd(ymd: string): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const isoDow = ((dt.getUTCDay() + 6) % 7) + 1; // 1=Seg .. 7=Dom
+  const monday = new Date(dt.getTime() - (isoDow - 1) * 86_400_000);
+  const wed = new Date(monday.getTime() + 2 * 86_400_000);
+  return `${wed.getUTCFullYear()}-${String(wed.getUTCMonth() + 1).padStart(2, '0')}-${String(wed.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** O cliente já pode agendar nesta data? Regra: o fim de semana abre na
+ *  quarta-feira da própria semana (e a data não pode estar no passado). */
+export function isClientBookable(ymd: string, today: string = spToday()): boolean {
+  return ymd >= today && weekendOpensYmd(ymd) <= today;
+}
+
 /** 'HH:mm' de um timestamptz, no fuso SP. */
 export function formatSlotTime(iso: string): string {
   return new Intl.DateTimeFormat('pt-BR', {
