@@ -17,7 +17,8 @@ import {
   type Slot,
 } from '@/features/booking/api';
 import { formatBRL, initials } from '@/lib/utils';
-import { formatDayLong, formatSlotTime, isClientBookable, nextDays } from '@/lib/dates';
+import { formatDayLong, formatSlotTime, isClientBookable } from '@/lib/dates';
+import { MonthCalendar } from '@/components/ui/MonthCalendar';
 import type { Service } from '@/types/models';
 
 function HeroHeader() {
@@ -49,7 +50,6 @@ export default function BookingPage() {
 
   const services = useBranchServices(branchId);
   const pros = useEligibleProfessionals(branchId, service?.id);
-  const days = useMemo(() => nextDays(14), []);
   const createM = useCreateAppointment();
 
   const openDows = useQuery({
@@ -72,6 +72,14 @@ export default function BookingPage() {
   const branch = branches?.find((b) => b.id === branchId);
   const chosenPro = pros.data?.find((p) => p.id === (slot?.professional_id ?? professionalId));
   const completed = [!!service, proTouched, !!slot].filter(Boolean).length;
+
+  const openSet = openDows.data;
+  function isDateDisabled(ymd: string) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const closed = openSet ? !openSet.has(dow) : false;
+    return closed || !isClientBookable(ymd);
+  }
 
   function reset() {
     setService(undefined); setProfessionalId(null); setProTouched(false);
@@ -202,38 +210,34 @@ export default function BookingPage() {
           {/* 03 data e horário */}
           {service && (
             <Step n="03" title="Escolha data e horário">
-              <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-                {days.map((d) => {
-                  const closed = openDows.data ? !openDows.data.has(d.dow) : false;
-                  const disabled = closed || !isClientBookable(d.ymd);
-                  return (
-                    <button key={d.ymd} disabled={disabled} onClick={() => { setDate(d.ymd); setSlot(undefined); }}
-                      className={`flex min-w-[52px] shrink-0 flex-col items-center rounded-xl border px-3 py-2 text-sm transition ${
-                        date === d.ymd ? 'border-gold-500/60 bg-gold-500/10 text-gold-200'
-                        : disabled ? 'border-line/40 text-white/20' : 'border-line hover:bg-ink-800'}`}>
-                      <span className="text-[10px] uppercase">{d.weekdayLabel}</span>
-                      <span className="font-bold">{d.dayNum}</span>
-                    </button>
-                  );
-                })}
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,16rem)_1fr]">
+                <div>
+                  <MonthCalendar value={date} onChange={(ymd) => { setDate(ymd); setSlot(undefined); }} isDisabled={isDateDisabled} />
+                  <p className="mt-2 text-[11px] text-white/35">
+                    Dias com ponto dourado estão disponíveis. A agenda abre na quarta da própria semana.
+                  </p>
+                </div>
+                <div>
+                  {!date ? (
+                    <div className="flex h-full min-h-[9rem] items-center justify-center rounded-xl border border-dashed border-line px-4 text-center text-sm text-white/35">
+                      Escolha uma data para ver os horários.
+                    </div>
+                  ) : slots.isLoading ? (
+                    <div className="flex h-24 items-center justify-center"><Spinner /></div>
+                  ) : distinctSlots.length === 0 ? (
+                    <p className="py-2 text-sm text-white/45">Nenhum horário livre neste dia.</p>
+                  ) : (
+                    <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
+                      {distinctSlots.map((s) => (
+                        <button key={s.slot_start} onClick={() => setSlot(s)}
+                          className={`rounded-lg border py-2 text-sm font-medium transition ${slot?.slot_start === s.slot_start ? 'border-gold-500/70 bg-gold-500/15 text-gold-200' : 'border-line hover:bg-ink-800'}`}>
+                          {formatSlotTime(s.slot_start)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-              <p className="-mt-1 mb-3 text-[11px] text-white/35">
-                A agenda de cada fim de semana abre na quarta-feira da própria semana.
-              </p>
-              {date && (
-                slots.isLoading ? <div className="py-3"><Spinner /></div>
-                : distinctSlots.length === 0 ? <p className="py-2 text-sm text-white/45">Nenhum horário livre neste dia.</p>
-                : (
-                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-                    {distinctSlots.map((s) => (
-                      <button key={s.slot_start} onClick={() => setSlot(s)}
-                        className={`rounded-lg border py-2 text-sm font-medium transition ${slot?.slot_start === s.slot_start ? 'border-gold-500/70 bg-gold-500/15 text-gold-200' : 'border-line hover:bg-ink-800'}`}>
-                        {formatSlotTime(s.slot_start)}
-                      </button>
-                    ))}
-                  </div>
-                )
-              )}
             </Step>
           )}
 
