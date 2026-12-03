@@ -1,59 +1,46 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, CalendarPlus, Clock, MapPin, Scissors, User, X } from 'lucide-react';
-import { PageHeader } from '@/components/ui/PageHeader';
+import { motion } from 'framer-motion';
+import { ArrowRight, CalendarPlus, CheckCircle2, Clock, CreditCard, MapPin, Scissors, Sparkles, User, X } from 'lucide-react';
+import { Eyebrow } from '@/components/brand/Eyebrow';
 import { PageLoader } from '@/components/ui/Spinner';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Badge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyAppointments, useCancelAppointment, type AppointmentDetailed } from '@/features/appointments/api';
+import { useMyPlan } from '@/features/appointments/plan';
+import { SUBSCRIPTION_STATUS_LABEL, type SubscriptionStatus } from '@/types/models';
 import { formatBRL } from '@/lib/utils';
-import { formatDateTimeBR } from '@/lib/dates';
-
-function ApptCard({ a, onCancel }: { a: AppointmentDetailed; onCancel?: (a: AppointmentDetailed) => void }) {
-  const cancellable = a.status === 'pendente' || a.status === 'confirmado';
-  return (
-    <div className="card p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-semibold">{a.services?.name ?? 'Serviço'}</p>
-        <StatusBadge status={a.status} />
-      </div>
-      <div className="mt-2 space-y-1 text-sm text-white/55">
-        <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-gold-500" /> {formatDateTimeBR(a.starts_at)}</p>
-        <p className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-gold-500" /> {a.professionals?.full_name ?? '—'}</p>
-        <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-gold-500" /> {a.branches?.name ?? '—'}</p>
-      </div>
-      <div className="mt-3 flex items-center justify-between">
-        <span className="font-semibold text-gold-400">{formatBRL(a.price_cents)}</span>
-        {cancellable && onCancel && (
-          <button className="btn-danger !py-1.5 !px-3 text-xs" onClick={() => onCancel(a)}>
-            <X className="h-3.5 w-3.5" /> Cancelar
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
+import { formatDateTimeBR, formatSlotTime } from '@/lib/dates';
 
 export default function ClientHome() {
   const { profile } = useAuth();
   const { data, isLoading } = useMyAppointments();
+  const plan = useMyPlan();
   const cancelM = useCancelAppointment();
   const toast = useToast();
   const [toCancel, setToCancel] = useState<AppointmentDetailed | null>(null);
 
-  const { upcoming, past } = useMemo(() => {
+  const { upcoming, past, doneCount } = useMemo(() => {
     const now = Date.now();
     const list = data ?? [];
+    const ACTIVE = new Set(['pendente', 'confirmado', 'em_atendimento']);
     return {
+      // próximos = futuros e ainda em aberto (concluído/cancelado/falta vão para o histórico)
       upcoming: list
-        .filter((a) => new Date(a.starts_at).getTime() >= now && a.status !== 'cancelado')
+        .filter((a) => new Date(a.starts_at).getTime() >= now && ACTIVE.has(a.status))
         .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
-      past: list.filter((a) => new Date(a.starts_at).getTime() < now || a.status === 'cancelado'),
+      past: list
+        .filter((a) => new Date(a.starts_at).getTime() < now || !ACTIVE.has(a.status))
+        .sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
+      doneCount: list.filter((a) => a.status === 'concluido').length,
     };
   }, [data]);
+
+  const next = upcoming[0];
+  const firstName = profile?.full_name?.split(' ')[0] ?? '';
 
   async function confirmCancel() {
     if (!toCancel) return;
@@ -66,45 +53,103 @@ export default function ClientHome() {
     }
   }
 
-  const firstName = profile?.full_name?.split(' ')[0] ?? '';
+  if (isLoading) return <PageLoader />;
 
   return (
     <div>
-      <PageHeader
-        title={`Olá${firstName ? ', ' + firstName : ''} 👋`}
-        subtitle="Seus agendamentos num só lugar."
-        actions={<Link to="/app/agendar" className="btn-gold"><CalendarPlus className="h-4 w-4" /> Agendar</Link>}
-      />
+      {/* Header */}
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Eyebrow>Área do cliente</Eyebrow>
+          <h1 className="mt-3 font-hero text-4xl font-bold">
+            Olá{firstName ? <>, <span className="italic text-gold-400">{firstName}</span></> : ''}.
+          </h1>
+          <p className="mt-1 text-sm text-white/50">Seu próximo corte começa aqui.</p>
+        </div>
+        <Link to="/app/agendar" className="btn-gold !rounded-full"><CalendarPlus className="h-4 w-4" /> Agendar</Link>
+      </div>
 
-      {isLoading ? (
-        <PageLoader />
-      ) : (
-        <div className="space-y-8">
-          <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Próximos</h2>
-            {upcoming.length === 0 ? (
-              <EmptyState
-                icon={CalendarClock}
-                title="Nenhum agendamento próximo"
-                description="Que tal marcar seu próximo corte?"
-                action={<Link to="/app/agendar" className="btn-gold"><Scissors className="h-4 w-4" /> Agendar agora</Link>}
-              />
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {upcoming.map((a) => <ApptCard key={a.id} a={a} onCancel={setToCancel} />)}
+      {/* Destaque + plano */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        {/* Próximo agendamento */}
+        <div className="lg:col-span-2">
+          {next ? (
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card relative overflow-hidden p-7">
+              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold-500/10 blur-2xl" />
+              <div className="relative flex items-center justify-between">
+                <Eyebrow>Próximo agendamento</Eyebrow>
+                <StatusBadge status={next.status} />
               </div>
-            )}
-          </section>
-
-          {past.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Histórico</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {past.slice(0, 9).map((a) => <ApptCard key={a.id} a={a} />)}
+              <h2 className="relative mt-4 font-hero text-3xl font-bold">{next.services?.name ?? 'Serviço'}</h2>
+              <div className="relative mt-4 grid gap-2 text-sm text-white/65 sm:grid-cols-2">
+                <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-gold-500" /> {formatDateTimeBR(next.starts_at)}</p>
+                <p className="flex items-center gap-2"><User className="h-4 w-4 text-gold-500" /> {next.professionals?.full_name ?? '—'}</p>
+                <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-gold-500" /> {next.branches?.name ?? '—'}</p>
+                <p className="flex items-center gap-2"><Scissors className="h-4 w-4 text-gold-500" /> <span className="font-semibold text-gold-400">{formatBRL(next.price_cents)}</span></p>
               </div>
-            </section>
+              {(next.status === 'pendente' || next.status === 'confirmado') && (
+                <div className="relative mt-6 flex gap-2">
+                  <button className="btn-danger" onClick={() => setToCancel(next)}><X className="h-4 w-4" /> Cancelar</button>
+                  <Link to="/app/agendar" className="btn-ghost">Marcar outro</Link>
+                </div>
+              )}
+            </motion.div>
+          ) : (
+            <div className="card flex flex-col items-center justify-center gap-3 p-10 text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-full border border-gold-500/40 text-gold-400"><Scissors className="h-6 w-6" /></span>
+              <h2 className="font-hero text-2xl font-bold">Nenhum corte marcado</h2>
+              <p className="max-w-sm text-sm text-white/50">Garanta seu horário em poucos toques e saia no seu melhor.</p>
+              <Link to="/app/agendar" className="btn-gold !rounded-full mt-1">Agendar agora <ArrowRight className="h-4 w-4" /></Link>
+            </div>
           )}
         </div>
+
+        {/* Meu plano */}
+        <div className="card flex flex-col p-6">
+          <Eyebrow>Meu plano</Eyebrow>
+          {plan.data ? (
+            <>
+              <h3 className="mt-4 font-hero text-2xl font-bold">{plan.data.planName}</h3>
+              <div className="mt-2"><StatusBadge2 status={plan.data.status} /></div>
+              <p className="mt-4 text-sm text-white/55">Válido até <strong className="text-white/80">{formatDateTimeBR(plan.data.current_period_end).split(' ')[0]}</strong></p>
+              <p className="mt-1 font-hero text-xl font-bold text-gold-400">{formatBRL(plan.data.planPriceCents)}<span className="text-xs text-white/40">/mês</span></p>
+              <Link to="/app/plano" className="btn-ghost mt-auto"><CreditCard className="h-4 w-4" /> Ver benefícios</Link>
+            </>
+          ) : (
+            <>
+              <div className="mt-4 flex items-center gap-2 text-gold-300"><Sparkles className="h-5 w-5" /> <span className="font-semibold">Sem plano ativo</span></div>
+              <p className="mt-3 text-sm text-white/55">Assine um plano e economize mantendo o visual sempre em dia.</p>
+              <Link to="/app/plano" className="btn-gold mt-auto !rounded-full">Conhecer planos</Link>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Indicadores */}
+      <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <MiniStat icon={CalendarPlus} label="Próximos" value={upcoming.length} />
+        <MiniStat icon={CheckCircle2} label="Cortes concluídos" value={doneCount} />
+        <MiniStat icon={CreditCard} label="Plano" value={plan.data ? SUBSCRIPTION_STATUS_LABEL[plan.data.status] : '—'} />
+      </div>
+
+      {/* Próximos (além do destaque) */}
+      {upcoming.length > 1 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Mais agendamentos</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {upcoming.slice(1).map((a) => <MiniAppt key={a.id} a={a} onCancel={() => setToCancel(a)} />)}
+          </div>
+        </section>
+      )}
+
+      {/* Histórico */}
+      {past.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Histórico</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {past.slice(0, 6).map((a) => <MiniAppt key={a.id} a={a} />)}
+          </div>
+        </section>
       )}
 
       <ConfirmDialog
@@ -119,4 +164,41 @@ export default function ClientHome() {
       />
     </div>
   );
+}
+
+function MiniStat({ icon: Icon, label, value }: { icon: typeof CalendarPlus; label: string; value: string | number }) {
+  return (
+    <div className="card flex items-center gap-3 p-4">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gold-500/10 text-gold-400"><Icon className="h-[18px] w-[18px]" /></span>
+      <div className="min-w-0">
+        <p className="truncate text-[11px] uppercase tracking-wide text-white/45">{label}</p>
+        <p className="font-hero text-lg font-bold">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function MiniAppt({ a, onCancel }: { a: AppointmentDetailed; onCancel?: () => void }) {
+  const cancellable = a.status === 'pendente' || a.status === 'confirmado';
+  return (
+    <div className="card p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold">{a.services?.name ?? 'Serviço'}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/45"><Clock className="h-3 w-3" /> {formatDateTimeBR(a.starts_at)}</p>
+        </div>
+        <StatusBadge status={a.status} />
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <span className="text-xs text-white/50">{formatSlotTime(a.starts_at)} · {a.professionals?.full_name ?? '—'}</span>
+        {cancellable && onCancel && <button className="text-xs text-red-400 hover:underline" onClick={onCancel}>Cancelar</button>}
+      </div>
+    </div>
+  );
+}
+
+// badge de status de assinatura (tons próprios)
+function StatusBadge2({ status }: { status: SubscriptionStatus }) {
+  const tone = status === 'ativa' ? 'green' : status === 'pendente' ? 'amber' : status === 'vencida' ? 'red' : 'neutral';
+  return <Badge tone={tone}>{SUBSCRIPTION_STATUS_LABEL[status]}</Badge>;
 }
