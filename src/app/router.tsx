@@ -16,6 +16,8 @@ const ClientsPage = lazy(() => import('@/pages/shared/ClientsPage'));
 const ClientHome = lazy(() => import('@/pages/client/ClientHome'));
 const BookingPage = lazy(() => import('@/pages/client/BookingPage'));
 const AgendaPage = lazy(() => import('@/pages/agenda/AgendaPage'));
+const BranchesPage = lazy(() => import('@/pages/admin/BranchesPage'));
+const PlansPage = lazy(() => import('@/pages/admin/PlansPage'));
 
 /** Rota raiz: landing para visitantes, home do papel para autenticados. */
 function IndexRoute() {
@@ -43,8 +45,8 @@ export function AppRouter() {
               <Route path="/admin/clientes" element={<ClientsPage />} />
               <Route path="/admin/profissionais" element={<ProfessionalsPage />} />
               <Route path="/admin/servicos" element={<ServicesPage />} />
-              <Route path="/admin/filiais" element={<ModuleStub title="Filiais" />} />
-              <Route path="/admin/planos" element={<ModuleStub title="Planos e assinaturas" />} />
+              <Route path="/admin/filiais" element={<BranchesPage />} />
+              <Route path="/admin/planos" element={<PlansPage />} />
               <Route path="/admin/configuracoes" element={<ModuleStub title="Configurações" />} />
             </Route>
           </Route>
