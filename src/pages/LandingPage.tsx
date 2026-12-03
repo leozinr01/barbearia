@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, CalendarCheck, Check, Clock, MapPin, Scissors, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, ChevronDown, Clock, MapPin, Scissors, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
-import { ClipperHero } from '@/components/brand/ClipperHero';
+import { HeroSlideshow } from '@/components/brand/HeroSlideshow';
 import { usePlans, useServices } from '@/features/catalog/hooks';
 import { formatBRL } from '@/lib/utils';
+
+// Nome exibido no hero. Troque pelo nome da sua barbearia.
+const BRAND = 'Barbearia';
 
 export default function LandingPage() {
   const plans = usePlans();
@@ -12,56 +15,69 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen">
-      {/* NAV */}
-      <header className="sticky top-0 z-30 border-b border-line bg-ink-950/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+      {/* ===================== HERO (tela cheia, fundo rodando) ===================== */}
+      <section className="relative flex min-h-screen flex-col">
+        <HeroSlideshow />
+
+        {/* Nav sobre o hero */}
+        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
           <Logo />
           <nav className="flex items-center gap-2">
-            <Link to="/login" className="btn-ghost">Entrar</Link>
+            <Link to="/login" className="btn-ghost !border-white/20 !bg-white/5 backdrop-blur">Entrar</Link>
             <Link to="/cadastro" className="btn-gold">Criar conta</Link>
           </nav>
-        </div>
-      </header>
+        </header>
 
-      {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:py-24">
-          <div>
-            <span className="chip border-gold-500/30 bg-gold-500/10 text-gold-300">
-              <Sparkles className="h-3.5 w-3.5" /> Gestão completa da sua barbearia
+        {/* Conteúdo do hero (canto inferior esquerdo) */}
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-24 pt-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+          >
+            <span className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-300/90">
+              Estilo · Precisão · Atitude
             </span>
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-              Agende seu corte
-              <br />
-              <span className="bg-gold-sheen bg-clip-text text-transparent">em segundos.</span>
+            <h1 className="mt-4 font-hero text-6xl font-black leading-[0.95] tracking-tight sm:text-8xl">
+              <span className="bg-gold-sheen bg-clip-text text-transparent drop-shadow-[0_2px_20px_rgba(0,0,0,0.6)]">
+                {BRAND}
+              </span>
             </h1>
-            <p className="mt-5 max-w-md text-base text-white/60">
-              Escolha a unidade, o profissional e o horário. Simples para o cliente,
-              poderoso para quem administra.
+            <p className="mt-5 max-w-md text-lg text-white/75">
+              Corte de respeito, papo reto. Agende seu horário em segundos.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/cadastro" className="btn-gold">
-                Começar agora <ArrowRight className="h-4 w-4" />
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/cadastro" className="btn-gold !px-6 !py-3 text-sm uppercase tracking-wider">
+                Marcar horário <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/login" className="btn-ghost">Já sou cliente</Link>
+              <Link to="/login" className="btn-ghost !border-white/20 !bg-white/5 !px-6 !py-3 backdrop-blur">
+                Já sou cliente
+              </Link>
             </div>
 
-            <div className="mt-10 flex flex-wrap gap-6 text-sm text-white/50">
+            <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/60">
               <span className="inline-flex items-center gap-2"><CalendarCheck className="h-4 w-4 text-gold-500" /> Sem conflito de horários</span>
               <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-gold-500" /> Dados protegidos</span>
               <span className="inline-flex items-center gap-2"><Clock className="h-4 w-4 text-gold-500" /> 100% online</span>
             </div>
-          </div>
-
-          <ClipperHero />
+          </motion.div>
         </div>
+
+        {/* indicador de rolagem */}
+        <motion.div
+          className="absolute inset-x-0 bottom-5 z-10 flex justify-center text-white/40"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity }}
+        >
+          <ChevronDown className="h-6 w-6" />
+        </motion.div>
       </section>
 
-      {/* SERVIÇOS */}
-      <section className="mx-auto max-w-6xl px-5 py-12">
+      {/* ===================== SERVIÇOS ===================== */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <h2 className="font-display text-2xl font-bold">Nossos serviços</h2>
+            <h2 className="font-display text-3xl font-bold">Nossos serviços</h2>
             <p className="mt-1 text-sm text-white/50">Preços transparentes, do jeito que deve ser.</p>
           </div>
           <Scissors className="h-6 w-6 text-gold-500/60" />
@@ -81,19 +97,17 @@ export default function LandingPage() {
                 {s.description && <p className="text-xs text-white/45">{s.description}</p>}
                 <p className="mt-1 text-xs text-white/40">{s.duration_min} min</p>
               </div>
-              <span className="font-display text-lg font-bold text-gold-400">
-                {formatBRL(s.base_price_cents)}
-              </span>
+              <span className="font-display text-lg font-bold text-gold-400">{formatBRL(s.base_price_cents)}</span>
             </motion.div>
           ))}
           {services.isLoading && <p className="text-sm text-white/40">Carregando serviços…</p>}
         </div>
       </section>
 
-      {/* PLANOS */}
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <div className="mb-8 text-center">
-          <h2 className="font-display text-2xl font-bold">Planos mensais</h2>
+      {/* ===================== PLANOS ===================== */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mb-10 text-center">
+          <h2 className="font-display text-3xl font-bold">Planos mensais</h2>
           <p className="mt-1 text-sm text-white/50">Economize mantendo o visual sempre em dia.</p>
         </div>
         <div className="grid gap-5 lg:grid-cols-3">
@@ -132,14 +146,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FOOTER */}
+      {/* ===================== FOOTER ===================== */}
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-white/40 sm:flex-row">
           <Logo compact />
-          <p className="inline-flex items-center gap-1.5">
-            <MapPin className="h-4 w-4" /> Atendimento em todas as nossas unidades
-          </p>
-          <p>© {new Date().getFullYear()} Barbearia</p>
+          <p className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> Atendimento em todas as nossas unidades</p>
+          <p>© {new Date().getFullYear()} {BRAND}</p>
         </div>
       </footer>
     </div>

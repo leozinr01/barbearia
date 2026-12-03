@@ -35,6 +35,25 @@
   }
 }
 
+@layer utilities {
+  /* Fundo cinematográfico: crossfade + zoom lento (Ken Burns) entre os slides */
+  @keyframes heroKenBurns {
+    0% { opacity: 0; transform: scale(1.06); }
+    4% { opacity: 1; }
+    22% { opacity: 1; }
+    27% { opacity: 0; transform: scale(1.14); }
+    100% { opacity: 0; transform: scale(1.14); }
+  }
+  .hero-slide {
+    animation: heroKenBurns 36s ease-in-out infinite;
+    will-change: opacity, transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide { animation: none; }
+    .hero-slide:first-child { opacity: 1 !important; }
+  }
+}
+
 @layer components {
   .card {
     @apply rounded-2xl border border-line bg-ink-900/70 shadow-card backdrop-blur-sm;
