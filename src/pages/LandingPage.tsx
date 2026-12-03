@@ -27,7 +27,7 @@ export default function LandingPage() {
       <section className="relative flex min-h-screen flex-col">
         <HeroVideo />
 
-        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+        <header className="relative z-20 flex w-full items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
           <Logo />
           <nav className="hidden items-center gap-8 text-xs font-semibold uppercase tracking-[0.2em] text-white/70 md:flex">
             <a href="#servicos" className="hover:text-gold-300">Serviços</a>
@@ -39,7 +39,7 @@ export default function LandingPage() {
           </Link>
         </header>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-10 pt-6">
+        <div className="relative z-10 flex w-full flex-1 flex-col justify-center px-5 pb-10 pt-6 sm:px-8 lg:px-12">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
             <Eyebrow>Barbearia · Desde 2014</Eyebrow>
             <h1 className="mt-5 font-hero text-6xl font-black leading-[0.92] tracking-tight sm:text-8xl">
@@ -63,7 +63,7 @@ export default function LandingPage() {
         </div>
 
         {/* stats */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-8">
+        <div className="relative z-10 w-full px-5 pb-8 sm:px-8 lg:px-12">
           <div className="grid grid-cols-3 gap-4 border-t border-line pt-6">
             <Stat value="10+" label="Anos de história" />
             <Stat value={team.data?.length ? String(team.data.length).padStart(2, '0') : '03'} label="Barbeiros" />
