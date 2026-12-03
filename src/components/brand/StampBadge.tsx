@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /** Selo circular giratório com texto curvo e tesoura no centro. */
 export function StampBadge({ className }: { className?: string }) {
   const reduce = useReducedMotion();
-  const text = 'AGENDA ABERTA · DOS CRIA · DESDE 2014 · ';
+  const text = 'AGENDA ABERTA · DOS CRIAS · DESDE 2014 · ';
   return (
     <div className={cn('relative grid place-items-center', className)}>
       <motion.svg

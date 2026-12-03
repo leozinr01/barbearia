@@ -8,7 +8,7 @@ import { Eyebrow, SerifTitle } from '@/components/brand/Eyebrow';
 import { usePlans, useServices, usePublicTeam } from '@/features/catalog/hooks';
 import { formatBRL, initials } from '@/lib/utils';
 
-const BRAND = 'Dos Cria'; // troque pelo nome da sua barbearia
+const BRAND = 'Dos Crias'; // troque pelo nome da sua barbearia
 
 const RITUAL = [
   { icon: Sparkles, title: 'Cuidado em cada detalhe', text: 'Do primeiro corte à finalização, nada é feito no automático. Seu estilo guia todo o processo.' },
@@ -209,7 +209,7 @@ export default function LandingPage() {
             <a href="#casa" className="hover:text-gold-300">A Casa</a>
             <Link to="/cadastro" className="hover:text-gold-300">Agendar</Link>
           </nav>
-          <p>Seg a Sáb · 9h—19h © {new Date().getFullYear()} {BRAND}</p>
+          <p>Seg a Sáb · 9h—19h © {new Date().getFullYear()} Barbearia {BRAND}</p>
         </div>
       </footer>
     </div>

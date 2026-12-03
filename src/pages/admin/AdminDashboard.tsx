@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-7">
-        <Eyebrow>Painel Dos Cria</Eyebrow>
+        <Eyebrow>Painel Dos Crias</Eyebrow>
         <h1 className="mt-3 font-hero text-4xl font-bold">
           Bom te ver{firstName ? <>, <span className="italic text-gold-400">{firstName}</span></> : ''}.
         </h1>

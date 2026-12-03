@@ -11,7 +11,7 @@ export interface BusinessSettings {
 }
 
 const DEFAULTS: BusinessSettings = {
-  name: 'Barbearia',
+  name: 'Barbearia Dos Crias',
   tagline: 'Estilo e precisão em cada corte',
   phone: '',
   address: '',
