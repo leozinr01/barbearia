@@ -132,22 +132,21 @@ export default function ClientHome() {
         <MiniStat icon={CreditCard} label="Plano" value={plan.data ? SUBSCRIPTION_STATUS_LABEL[plan.data.status] : '—'} />
       </div>
 
-      {/* Próximos (além do destaque) */}
-      {upcoming.length > 1 && (
+      {/* Prévia dos agendamentos (lista completa em /app/agendamentos) */}
+      {(upcoming.length > 1 || past.length > 0) && (
         <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Mais agendamentos</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.slice(1).map((a) => <MiniAppt key={a.id} a={a} onCancel={() => setToCancel(a)} />)}
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-white/45">
+              {upcoming.length > 1 ? 'Mais agendamentos' : 'Últimos cortes'}
+            </h2>
+            <Link to="/app/agendamentos" className="inline-flex items-center gap-1 text-xs font-semibold text-gold-400 hover:text-gold-300">
+              Ver todos <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-        </section>
-      )}
-
-      {/* Histórico */}
-      {past.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-white/45">Histórico</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {past.slice(0, 6).map((a) => <MiniAppt key={a.id} a={a} />)}
+            {(upcoming.length > 1 ? upcoming.slice(1, 4) : past.slice(0, 3)).map((a) => (
+              <MiniAppt key={a.id} a={a} onCancel={a.status === 'pendente' || a.status === 'confirmado' ? () => setToCancel(a) : undefined} />
+            ))}
           </div>
         </section>
       )}

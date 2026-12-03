@@ -15,6 +15,7 @@ const ProfessionalsPage = lazy(() => import('@/pages/admin/ProfessionalsPage'));
 const ClientsPage = lazy(() => import('@/pages/shared/ClientsPage'));
 const ClientHome = lazy(() => import('@/pages/client/ClientHome'));
 const BookingPage = lazy(() => import('@/pages/client/BookingPage'));
+const AppointmentsPage = lazy(() => import('@/pages/client/AppointmentsPage'));
 const AgendaPage = lazy(() => import('@/pages/agenda/AgendaPage'));
 const BranchesPage = lazy(() => import('@/pages/admin/BranchesPage'));
 const PlansPage = lazy(() => import('@/pages/admin/PlansPage'));
@@ -66,7 +67,7 @@ export function AppRouter() {
             <Route element={<DashboardLayout />}>
               <Route path="/app" element={<ClientHome />} />
               <Route path="/app/agendar" element={<BookingPage />} />
-              <Route path="/app/historico" element={<ClientHome />} />
+              <Route path="/app/agendamentos" element={<AppointmentsPage />} />
               <Route path="/app/plano" element={<ModuleStub title="Meu plano" />} />
               <Route path="/app/perfil" element={<ModuleStub title="Perfil" />} />
             </Route>

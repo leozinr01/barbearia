@@ -9,7 +9,6 @@ import {
   Settings,
   UserCircle,
   CalendarClock,
-  History,
   BadgeDollarSign,
 } from 'lucide-react';
 import type { AppRole } from '@/types/models';
@@ -40,7 +39,7 @@ export const NAV_BY_ROLE: Record<AppRole, NavItem[]> = {
   cliente: [
     { to: '/app', label: 'Início', icon: LayoutDashboard, end: true },
     { to: '/app/agendar', label: 'Agendar', icon: CalendarClock },
-    { to: '/app/historico', label: 'Histórico', icon: History },
+    { to: '/app/agendamentos', label: 'Agendamentos', icon: CalendarDays },
     { to: '/app/plano', label: 'Meu plano', icon: CreditCard },
     { to: '/app/perfil', label: 'Perfil', icon: UserCircle },
   ],
