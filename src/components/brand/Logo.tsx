@@ -1,12 +1,14 @@
 import { cn } from '@/lib/utils';
 
-/** Logo "Dos Cria": monograma DC num círculo + nome empilhado. */
+/** Logo Dos Cria: emblema (pente + navalha) + nome empilhado. */
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold-500/50 bg-ink-900/60">
-        <span className="font-hero text-sm font-bold italic text-gold-400">DC</span>
-      </span>
+      <img
+        src="/logo.png"
+        alt="Dos Cria Barbearia"
+        className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.25)]"
+      />
       {!compact && (
         <span className="leading-none">
           <span className="block font-hero text-base font-bold tracking-wide text-white">DOS CRIA</span>
