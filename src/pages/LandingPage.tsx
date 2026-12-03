@@ -34,9 +34,14 @@ export default function LandingPage() {
             <a href="#casa" className="hover:text-gold-300">A Casa</a>
             <a href="#time" className="hover:text-gold-300">Barbeiros</a>
           </nav>
-          <Link to="/cadastro" className="btn-gold !rounded-full !px-5 text-xs uppercase tracking-wider">
-            Agendar <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link to="/login" className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75 hover:text-gold-300">
+              Entrar
+            </Link>
+            <Link to="/cadastro" className="btn-gold !rounded-full !px-5 text-xs uppercase tracking-wider">
+              Agendar <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </header>
 
         <div className="relative z-10 flex w-full flex-1 flex-col justify-center px-5 pb-10 pt-6 sm:px-8 lg:px-12">
