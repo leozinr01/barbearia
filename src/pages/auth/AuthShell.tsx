@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/brand/Logo';
-import { ClipperHero } from '@/components/brand/ClipperHero';
+import { HeroVideo } from '@/components/brand/HeroVideo';
+import { StampBadge } from '@/components/brand/StampBadge';
+import { Eyebrow, SerifTitle } from '@/components/brand/Eyebrow';
 
-/** Layout das telas de login/cadastro: formulário à esquerda, hero à direita. */
+/** Layout das telas de login/cadastro no estilo Dos Cria:
+ *  painel imersivo (vídeo + marca) à esquerda, formulário à direita. */
 export function AuthShell({
   title,
   subtitle,
@@ -15,29 +18,33 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      {/* lado do formulário */}
-      <div className="flex flex-col px-6 py-8 sm:px-10">
-        <Link to="/">
-          <Logo />
-        </Link>
-        <div className="flex flex-1 items-center justify-center">
-          <div className="w-full max-w-sm animate-fade-up">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1>
-            <p className="mt-2 text-sm text-white/50">{subtitle}</p>
-            <div className="mt-8">{children}</div>
+      {/* Painel imersivo */}
+      <div className="relative hidden overflow-hidden border-r border-line lg:block">
+        <HeroVideo />
+        <StampBadge className="absolute right-8 top-8 z-10 h-24 w-24" />
+        <div className="relative z-10 flex h-full flex-col justify-between p-10">
+          <Link to="/"><Logo /></Link>
+          <div className="animate-fade-up">
+            <Eyebrow>Barbearia · Desde 2014</Eyebrow>
+            <SerifTitle lead="Seu estilo," highlight="sua assinatura." className="mt-4 text-4xl" />
+            <p className="mt-4 max-w-sm text-sm text-white/65">
+              Corte de respeito, papo reto e aquele cuidado que faz toda a diferença.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* lado do hero (máquina) */}
-      <div className="relative hidden items-center justify-center overflow-hidden border-l border-line bg-ink-900/40 lg:flex">
-        <div className="absolute inset-0 bg-radial-ink" />
-        <div className="relative z-10 px-12 text-center">
-          <ClipperHero />
-          <h2 className="mt-6 font-display text-2xl font-bold">Estilo e precisão em cada corte</h2>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-white/50">
-            Gestão completa da sua barbearia: agenda, clientes, planos e faturamento em um só lugar.
-          </p>
+      {/* Formulário */}
+      <div className="flex flex-col px-6 py-8 sm:px-10">
+        <Link to="/" className="lg:hidden">
+          <Logo />
+        </Link>
+        <div className="flex flex-1 items-center justify-center">
+          <div className="w-full max-w-sm animate-fade-up">
+            <h1 className="font-hero text-4xl font-bold tracking-tight">{title}</h1>
+            <p className="mt-2 text-sm text-white/50">{subtitle}</p>
+            <div className="mt-8">{children}</div>
+          </div>
         </div>
       </div>
     </div>
