@@ -38,6 +38,25 @@ export function useServices() {
   });
 }
 
+export interface TeamMember {
+  id: string;
+  full_name: string;
+  specialties: string[];
+  photo_url: string | null;
+}
+
+/** Time público (landing) — só campos seguros, via RPC. */
+export function usePublicTeam() {
+  return useQuery<TeamMember[]>({
+    queryKey: ['public-team'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('public_team');
+      if (error) throw error;
+      return (data ?? []) as TeamMember[];
+    },
+  });
+}
+
 /** Filiais ativas. */
 export function useBranches() {
   return useQuery<Branch[]>({

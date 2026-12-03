@@ -667,6 +667,10 @@ export type Database = {
         Returns: Database["public"]["Tables"]["profiles"]["Row"]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      public_team: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; full_name: string; specialties: string[]; photo_url: string | null }[]
+      }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       service_price_cents: {
         Args: { p_branch_id: string; p_service_id: string }
