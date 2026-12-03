@@ -135,7 +135,7 @@ export default function BookingPage() {
 
       <div className="overflow-hidden rounded-3xl border border-line bg-ink-900/50 shadow-card lg:grid lg:grid-cols-[320px_1fr]">
         {/* -------- Painel dourado: resumo -------- */}
-        <aside className="relative overflow-hidden bg-gold-sheen p-7 text-ink-950">
+        <aside className="relative overflow-hidden rounded-3xl bg-gold-sheen p-7 text-ink-950 lg:m-3 lg:self-start">
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border border-ink-950/10" />
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-ink-900/70">Sua reserva</p>
           <h3 className="mt-3 font-hero text-2xl font-bold leading-tight">Seu próximo<br /><span className="italic">visual começa aqui.</span></h3>
