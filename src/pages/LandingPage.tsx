@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clock, Scissors, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock, Scissors, Sparkles } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
-import { HeroVideo } from '@/components/brand/HeroVideo';
-import { StampBadge } from '@/components/brand/StampBadge';
+import { CinematicHero } from '@/components/brand/CinematicHero';
 import { Eyebrow, SerifTitle } from '@/components/brand/Eyebrow';
 import { usePlans, useServices, usePublicTeam } from '@/features/catalog/hooks';
 import { formatBRL, initials } from '@/lib/utils';
@@ -23,59 +22,8 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen">
-      {/* ===================== HERO ===================== */}
-      <section className="relative flex min-h-screen flex-col">
-        <HeroVideo />
-
-        <header className="relative z-20 flex w-full items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-          <Logo />
-          <nav className="hidden items-center gap-8 text-xs font-semibold uppercase tracking-[0.2em] text-white/70 md:flex">
-            <a href="#servicos" className="hover:text-gold-300">Serviços</a>
-            <a href="#casa" className="hover:text-gold-300">A Casa</a>
-            <a href="#time" className="hover:text-gold-300">Barbeiros</a>
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Link to="/login" className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75 hover:text-gold-300">
-              Entrar
-            </Link>
-            <Link to="/cadastro" className="btn-gold !rounded-full !px-5 text-xs uppercase tracking-wider">
-              Agendar <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </header>
-
-        <div className="relative z-10 flex w-full flex-1 flex-col justify-center px-5 pb-10 pt-6 sm:px-8 lg:px-12">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <Eyebrow>Barbearia · Desde 2014</Eyebrow>
-            <h1 className="mt-5 font-hero text-6xl font-black leading-[0.92] tracking-tight sm:text-8xl">
-              <span className="block text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.6)]">Seu estilo,</span>
-              <span className="block italic text-transparent bg-gold-sheen bg-clip-text">sua assinatura.</span>
-            </h1>
-            <p className="mt-6 max-w-md text-base text-white/70">
-              Corte de respeito, papo reto e aquele cuidado que faz toda a diferença. Aqui, cada detalhe é pensado para você sair no seu melhor.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/cadastro" className="btn-gold !rounded-full !px-6 !py-3 text-xs uppercase tracking-[0.15em]">
-                Marcar horário <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a href="#servicos" className="btn-ghost !rounded-full !border-white/20 !bg-white/5 !px-6 !py-3 text-xs uppercase tracking-[0.15em] backdrop-blur">
-                Ver serviços <ArrowDown className="h-4 w-4" />
-              </a>
-            </div>
-          </motion.div>
-
-          <StampBadge className="absolute bottom-24 right-5 hidden h-40 w-40 lg:grid" />
-        </div>
-
-        {/* stats */}
-        <div className="relative z-10 w-full px-5 pb-8 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-3 gap-4 border-t border-line pt-6">
-            <Stat value="10+" label="Anos de história" />
-            <Stat value={team.data?.length ? String(team.data.length).padStart(2, '0') : '03'} label="Barbeiros" />
-            <Stat value="9—19h" label="Segunda a sábado" />
-          </div>
-        </div>
-      </section>
+      {/* ===================== HERO cinematográfico ===================== */}
+      <CinematicHero />
 
       {/* ===================== SERVIÇOS (lista editorial) ===================== */}
       <section id="servicos" className="mx-auto max-w-6xl px-5 py-20">
@@ -221,11 +169,3 @@ export default function LandingPage() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="font-hero text-3xl font-bold text-gold-400 sm:text-4xl">{value}</p>
-      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45 sm:text-xs">{label}</p>
-    </div>
-  );
-}
